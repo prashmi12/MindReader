@@ -1,6 +1,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using MindReader.Application.Books.Commands.DeleteBook;
+using MindReader.Application.Books.Commands.EmbedBook;
 using MindReader.Application.Books.Commands.ProcessBook;
 using MindReader.Application.Books.Commands.UploadBook;
 using MindReader.Application.Books.Queries.GetBookById;
@@ -131,5 +132,29 @@ public class BooksController : ControllerBase
     {
         var result = await _mediator.Send(new GetBookChunksQuery(id), ct);
         return result is null ? NotFound() : Ok(result);
+    }
+
+    /// <summary>
+    /// Generate embeddings for a processed book's chunks.
+    /// </summary>
+    [HttpPost("{id:guid}/embed")]
+    [ProducesResponseType(typeof(EmbedBookResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> Embed(Guid id, CancellationToken ct)
+    {
+        try
+        {
+            var result = await _mediator.Send(new EmbedBookCommand(id), ct);
+            return Ok(result);
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound(new { error = $"Book not found: {id}" });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
     }
 }

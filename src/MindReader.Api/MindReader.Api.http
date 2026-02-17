@@ -22,4 +22,16 @@ DELETE {{MindReader.Api_HostAddress}}/api/books/{{bookId}}
 POST {{MindReader.Api_HostAddress}}/api/books/{{bookId}}/process
 Accept: application/json
 
+### Embed a book (generate embeddings for all chunks)
+POST {{MindReader.Api_HostAddress}}/api/books/{{bookId}}/embed
+Accept: application/json
+
+### Semantic search across all books
+GET {{MindReader.Api_HostAddress}}/api/search?q=loneliness&topK=5
+Accept: application/json
+
+### Semantic search within a specific book
+GET {{MindReader.Api_HostAddress}}/api/search?q=loneliness&topK=5&bookId={{bookId}}
+Accept: application/json
+
 ###

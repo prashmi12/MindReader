@@ -10,7 +10,9 @@ namespace MindReader.Infrastructure.TextExtraction;
 /// 2. Extract text (PDF/EPUB)
 /// 3. Chunk text with overlap
 /// 4. Store chunks in DB
-/// 5. Update book processing status
+/// 5. Generate embeddings (Phase 3)
+/// 6. Index for vector search (Phase 3)
+/// 7. Update book processing status
 /// </summary>
 public class BookProcessingService : IBookProcessingService
 {
@@ -20,6 +22,8 @@ public class BookProcessingService : IBookProcessingService
     private readonly IFileStorageService _fileStorage;
     private readonly IEnumerable<ITextExtractionService> _extractors;
     private readonly ITextChunkingService _chunkingService;
+    private readonly IEmbeddingService _embeddingService;
+    private readonly IVectorSearchService _vectorSearch;
     private readonly ILogger<BookProcessingService> _logger;
 
     public BookProcessingService(
@@ -29,6 +33,8 @@ public class BookProcessingService : IBookProcessingService
         IFileStorageService fileStorage,
         IEnumerable<ITextExtractionService> extractors,
         ITextChunkingService chunkingService,
+        IEmbeddingService embeddingService,
+        IVectorSearchService vectorSearch,
         ILogger<BookProcessingService> logger)
     {
         _bookRepository = bookRepository;
@@ -37,6 +43,8 @@ public class BookProcessingService : IBookProcessingService
         _fileStorage = fileStorage;
         _extractors = extractors;
         _chunkingService = chunkingService;
+        _embeddingService = embeddingService;
+        _vectorSearch = vectorSearch;
         _logger = logger;
     }
 
@@ -104,8 +112,39 @@ public class BookProcessingService : IBookProcessingService
             }).ToList();
 
             await _chunkRepository.AddRangeAsync(bookChunks, ct);
+            await _unitOfWork.SaveChangesAsync(ct);
 
-            // Step 9: Mark as completed (skip Embedding/Indexing for Phase 2)
+            // Step 9: Generate embeddings (Phase 3)
+            book.ProcessingStatus = BookProcessingStatus.Embedding;
+            await _bookRepository.UpdateAsync(book, ct);
+            await _unitOfWork.SaveChangesAsync(ct);
+
+            _logger.LogInformation("Generating embeddings for {ChunkCount} chunks of {Title}",
+                bookChunks.Count, book.Title);
+
+            var texts = bookChunks.Select(c => c.Content).ToList();
+            var embeddings = await _embeddingService.GenerateEmbeddingsAsync(texts, ct);
+
+            // Step 10: Index chunks for vector search
+            book.ProcessingStatus = BookProcessingStatus.Indexing;
+            await _bookRepository.UpdateAsync(book, ct);
+            await _unitOfWork.SaveChangesAsync(ct);
+
+            var documents = bookChunks.Zip(embeddings, (chunk, embedding) =>
+                new VectorDocument(
+                    chunk.Id,
+                    chunk.BookId,
+                    chunk.Content,
+                    embedding,
+                    chunk.ChunkIndex,
+                    chunk.StartPage,
+                    chunk.EndPage,
+                    chunk.ChapterTitle))
+                .ToList();
+
+            await _vectorSearch.IndexChunksAsync(documents, ct);
+
+            // Step 11: Mark as completed
             book.ProcessingStatus = BookProcessingStatus.Completed;
             book.ProcessedAt = DateTime.UtcNow;
             book.ProcessingError = null;

@@ -16,12 +16,20 @@ public class BookProcessingServiceTests
     private readonly Mock<IFileStorageService> _fileStorageMock = new();
     private readonly Mock<ITextExtractionService> _extractorMock = new();
     private readonly Mock<ITextChunkingService> _chunkingMock = new();
+    private readonly Mock<IEmbeddingService> _embeddingMock = new();
+    private readonly Mock<IVectorSearchService> _vectorSearchMock = new();
     private readonly Mock<ILogger<BookProcessingService>> _loggerMock = new();
     private readonly BookProcessingService _service;
 
     public BookProcessingServiceTests()
     {
         _extractorMock.Setup(e => e.SupportedFileType).Returns("pdf");
+
+        // Default: embedding returns a dummy vector for each text
+        _embeddingMock
+            .Setup(e => e.GenerateEmbeddingsAsync(It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((IEnumerable<string> texts, CancellationToken _) =>
+                texts.Select(_ => new float[] { 0.1f, 0.2f, 0.3f }).ToList());
 
         _service = new BookProcessingService(
             _bookRepoMock.Object,
@@ -30,6 +38,8 @@ public class BookProcessingServiceTests
             _fileStorageMock.Object,
             new[] { _extractorMock.Object },
             _chunkingMock.Object,
+            _embeddingMock.Object,
+            _vectorSearchMock.Object,
             _loggerMock.Object);
     }
 

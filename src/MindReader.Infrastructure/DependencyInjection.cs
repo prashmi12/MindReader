@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using MindReader.Domain.Interfaces;
 using MindReader.Infrastructure.Data;
+using MindReader.Infrastructure.Embeddings;
 using MindReader.Infrastructure.Repositories;
 using MindReader.Infrastructure.Storage;
 using MindReader.Infrastructure.TextExtraction;
@@ -36,6 +37,11 @@ public static class DependencyInjection
         services.AddScoped<ITextExtractionService, EpubTextExtractor>();
         services.AddScoped<ITextChunkingService, TextChunkingService>();
         services.AddScoped<IBookProcessingService, BookProcessingService>();
+
+        // Embeddings & Vector Search (Phase 3)
+        services.Configure<AzureOpenAIEmbeddingOptions>(configuration.GetSection(AzureOpenAIEmbeddingOptions.SectionName));
+        services.AddScoped<IEmbeddingService, AzureOpenAIEmbeddingService>();
+        services.AddScoped<IVectorSearchService, SqlVectorSearchService>();
 
         return services;
     }
