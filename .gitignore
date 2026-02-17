@@ -1,0 +1,29 @@
+# Build results
+bin/
+obj/
+
+# User-specific files
+*.user
+*.suo
+*.userprefs
+*.sln.docstates
+
+# IDE
+.vs/
+.vscode/
+*.swp
+*.swo
+
+# NuGet
+*.nupkg
+packages/
+
+# Uploads (local file storage)
+uploads/
+
+# Test results
+TestResults/
+
+# OS files
+Thumbs.db
+.DS_Store

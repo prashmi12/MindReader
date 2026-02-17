@@ -1,0 +1,21 @@
+@MindReader.Api_HostAddress = http://localhost:5274
+
+### Get all books
+GET {{MindReader.Api_HostAddress}}/api/books
+Accept: application/json
+
+### Get book by ID
+GET {{MindReader.Api_HostAddress}}/api/books/{{bookId}}
+Accept: application/json
+
+### Upload a book (use Postman or curl for multipart/form-data)
+# curl -X POST {{MindReader.Api_HostAddress}}/api/books/upload \
+#   -F "title=The Great Gatsby" \
+#   -F "author=F. Scott Fitzgerald" \
+#   -F "genre=Fiction" \
+#   -F "file=@/path/to/book.pdf"
+
+### Delete a book
+DELETE {{MindReader.Api_HostAddress}}/api/books/{{bookId}}
+
+###

@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MindReader.Api/MindReader.Api.csproj" />
+    <Project Path="src/MindReader.Application/MindReader.Application.csproj" />
+    <Project Path="src/MindReader.Domain/MindReader.Domain.csproj" />
+    <Project Path="src/MindReader.Infrastructure/MindReader.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MindReader.Tests/MindReader.Tests.csproj" />
+  </Folder>
+</Solution>
