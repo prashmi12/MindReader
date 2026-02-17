@@ -43,4 +43,10 @@ app.UseHttpsRedirection();
 app.UseCors("AllowFrontend");
 app.MapControllers();
 
+// Redirect root to Scalar API docs in development
+if (app.Environment.IsDevelopment())
+{
+    app.MapGet("/", () => Results.Redirect("/scalar/v1"));
+}
+
 app.Run();

@@ -5,6 +5,7 @@ using MindReader.Domain.Interfaces;
 using MindReader.Infrastructure.Data;
 using MindReader.Infrastructure.Repositories;
 using MindReader.Infrastructure.Storage;
+using MindReader.Infrastructure.TextExtraction;
 
 namespace MindReader.Infrastructure;
 
@@ -29,6 +30,12 @@ public static class DependencyInjection
         // File Storage (local for Phase 1)
         services.Configure<LocalFileStorageOptions>(configuration.GetSection(LocalFileStorageOptions.SectionName));
         services.AddSingleton<IFileStorageService, LocalFileStorageService>();
+
+        // Text Extraction (Phase 2)
+        services.AddScoped<ITextExtractionService, PdfTextExtractor>();
+        services.AddScoped<ITextExtractionService, EpubTextExtractor>();
+        services.AddScoped<ITextChunkingService, TextChunkingService>();
+        services.AddScoped<IBookProcessingService, BookProcessingService>();
 
         return services;
     }

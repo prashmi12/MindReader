@@ -1,8 +1,10 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using MindReader.Application.Books.Commands.DeleteBook;
+using MindReader.Application.Books.Commands.ProcessBook;
 using MindReader.Application.Books.Commands.UploadBook;
 using MindReader.Application.Books.Queries.GetBookById;
+using MindReader.Application.Books.Queries.GetBookChunks;
 using MindReader.Application.Books.Queries.GetBooks;
 using MindReader.Application.DTOs;
 
@@ -98,5 +100,36 @@ public class BooksController : ControllerBase
     {
         var deleted = await _mediator.Send(new DeleteBookCommand(id), ct);
         return deleted ? NoContent() : NotFound();
+    }
+
+    /// <summary>
+    /// Process a book: extract text and create searchable chunks.
+    /// </summary>
+    [HttpPost("{id:guid}/process")]
+    [ProducesResponseType(typeof(ProcessBookResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Process(Guid id, CancellationToken ct)
+    {
+        try
+        {
+            var result = await _mediator.Send(new ProcessBookCommand(id), ct);
+            return Ok(result);
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound(new { error = $"Book not found: {id}" });
+        }
+    }
+
+    /// <summary>
+    /// Get all chunks for a book.
+    /// </summary>
+    [HttpGet("{id:guid}/chunks")]
+    [ProducesResponseType(typeof(BookChunksResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetChunks(Guid id, CancellationToken ct)
+    {
+        var result = await _mediator.Send(new GetBookChunksQuery(id), ct);
+        return result is null ? NotFound() : Ok(result);
     }
 }

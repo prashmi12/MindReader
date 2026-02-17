@@ -18,4 +18,8 @@ Accept: application/json
 ### Delete a book
 DELETE {{MindReader.Api_HostAddress}}/api/books/{{bookId}}
 
+### Process a book (extract text & create chunks)
+POST {{MindReader.Api_HostAddress}}/api/books/{{bookId}}/process
+Accept: application/json
+
 ###

@@ -22,8 +22,9 @@ public record BookDto
     public DateTime? ProcessedAt { get; init; }
     public DateTime? UploadedAt { get; init; }
     public DateTime CreatedAt { get; init; }
+    public int ChunkCount { get; init; }
 
-    public static BookDto FromEntity(Book book) => new()
+    public static BookDto FromEntity(Book book, int chunkCount = 0) => new()
     {
         Id = book.Id,
         Title = book.Title,
@@ -41,7 +42,8 @@ public record BookDto
         ProcessingError = book.ProcessingError,
         ProcessedAt = book.ProcessedAt,
         UploadedAt = book.UploadedAt,
-        CreatedAt = book.CreatedAt
+        CreatedAt = book.CreatedAt,
+        ChunkCount = chunkCount
     };
 }
 
